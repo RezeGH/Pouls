@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E10000000000000000000001"
+               BlueprintIdentifier = "2A8F6C570E99931FEACE95B6"
                BuildableName = "Pouls.app"
                BlueprintName = "Pouls"
                ReferencedContainer = "container:Pouls.xcodeproj">
@@ -42,7 +42,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E10000000000000000000001"
+            BlueprintIdentifier = "2A8F6C570E99931FEACE95B6"
             BuildableName = "Pouls.app"
             BlueprintName = "Pouls"
             ReferencedContainer = "container:Pouls.xcodeproj">
@@ -59,7 +59,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "E10000000000000000000001"
+            BlueprintIdentifier = "2A8F6C570E99931FEACE95B6"
             BuildableName = "Pouls.app"
             BlueprintName = "Pouls"
             ReferencedContainer = "container:Pouls.xcodeproj">
