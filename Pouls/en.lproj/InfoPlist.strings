@@ -1,0 +1,2 @@
+/* Message shown when iOS asks for Bluetooth access */
+"NSBluetoothAlwaysUsageDescription" = "Pouls uses Bluetooth to read your heart rate from your band.";

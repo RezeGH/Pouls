@@ -1,0 +1,2 @@
+/* Message affiché quand iOS demande l'accès au Bluetooth */
+"NSBluetoothAlwaysUsageDescription" = "Pouls utilise le Bluetooth pour lire votre fréquence cardiaque depuis votre bracelet.";
