@@ -1,4 +1,4 @@
-<img src="Pouls/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="80" align="right" alt="">
+<img src="docs/icon.png" width="80" align="right" alt="">
 
 # Pouls
 
@@ -6,8 +6,7 @@
 
 I got a Fitbit Air for the gym. It has no screen, so checking my heart rate between two sets meant unlocking the phone and digging through Google Health. Pouls is the app I wanted instead: it reads the band over Bluetooth and keeps the number on the lock screen and in the Dynamic Island.
 
-<img src="docs/app.png" width="240" alt="Main screen"> &nbsp; <img src="docs/lockscreen.png" width="420" alt="Lock screen"><br>
-<img src="docs/dynamic-island.png" width="300" alt="Dynamic Island">
+<p align="center"><img src="docs/screenshots.png" width="720" alt="Pouls: app, Dynamic Island and lock screen"></p>
 
 It should work with anything that implements the standard BLE Heart Rate profile (chest straps, watches that can broadcast HR), but I've only tested it with the Fitbit Air. The UI is in French or English depending on the phone's language.
 

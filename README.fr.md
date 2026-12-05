@@ -1,4 +1,4 @@
-<img src="Pouls/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="80" align="right" alt="">
+<img src="docs/icon.png" width="80" align="right" alt="">
 
 # Pouls
 
@@ -6,8 +6,7 @@
 
 J'ai pris un Fitbit Air pour la salle. Il n'a pas d'écran, donc pour voir mon pouls entre deux séries il fallait déverrouiller le téléphone et aller chercher dans Google Health. Pouls, c'est l'app que je voulais à la place : elle lit le bracelet en Bluetooth et garde le chiffre sur l'écran verrouillé et dans la Dynamic Island.
 
-<img src="docs/app.png" width="240" alt="Écran principal"> &nbsp; <img src="docs/lockscreen.png" width="420" alt="Écran verrouillé"><br>
-<img src="docs/dynamic-island.png" width="300" alt="Dynamic Island">
+<p align="center"><img src="docs/screenshots.png" width="720" alt="Pouls : app, Dynamic Island et écran verrouillé"></p>
 
 Elle devrait marcher avec tout ce qui respecte le profil Bluetooth standard Heart Rate (ceintures cardio, montres qui diffusent le pouls), mais je ne l'ai testée qu'avec le Fitbit Air. L'interface est en français ou en anglais selon la langue du téléphone.
 
