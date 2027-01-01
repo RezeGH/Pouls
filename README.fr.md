@@ -1,4 +1,4 @@
-<img src="Pouls/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="80" align="right" alt="">
+<img src="docs/icon.png" width="80" align="right" alt="">
 
 # Pouls
 
@@ -6,8 +6,7 @@
 
 J'ai pris un Fitbit Air pour la salle. Il n'a pas d'écran, donc pour voir mon pouls entre deux séries il fallait déverrouiller le téléphone et aller chercher dans Google Health. Pouls, c'est l'app que je voulais à la place : elle lit le bracelet en Bluetooth et garde le chiffre sur l'écran verrouillé et dans la Dynamic Island.
 
-<img src="docs/app.png" width="240" alt="Écran principal"> &nbsp; <img src="docs/lockscreen.png" width="420" alt="Écran verrouillé"><br>
-<img src="docs/dynamic-island.png" width="300" alt="Dynamic Island">
+<p align="center"><img src="docs/screenshots.png" width="720" alt="Pouls : app, Dynamic Island et écran verrouillé"></p>
 
 Elle devrait marcher avec tout ce qui respecte le profil Bluetooth standard Heart Rate (ceintures cardio, montres qui diffusent le pouls), mais je ne l'ai testée qu'avec le Fitbit Air. L'app contient un guide pour activer la diffusion sur les montres Huawei, Garmin, Amazfit, Coros et Whoop, et une option « tous les appareils » pour les montres qui n'annoncent pas le service cardio. L'interface est en français ou en anglais selon la langue du téléphone.
 
@@ -37,7 +36,9 @@ Xcode 15+, iOS 17+.
 
 Ouvrir `Pouls.xcodeproj`, choisir son équipe dans Signing & Capabilities pour les deux cibles (Pouls et PoulsWidget) et lancer sur le téléphone. Si l'identifiant est déjà pris, changer `APP_BUNDLE_ID` dans les build settings du projet, les deux cibles l'utilisent.
 
-Je ne paie pas de compte développeur, donc je l'installe avec SideStore. Les étapes (et la limite habituelle des 7 jours) sont dans [docs/INSTALLATION.fr.md](docs/INSTALLATION.fr.md).
+Je ne paie pas de compte développeur, donc je l'installe avec SideStore. Les étapes (et la limite habituelle des 7 jours) sont dans [docs/INSTALLATION.fr.md](docs/INSTALLATION.fr.md). Sans Mac, il suffit de prendre le .ipa dans les [Releases](https://github.com/RezeGH/Pouls/releases) et de l'installer avec iloader (ça marche aussi sous Windows et Linux).
+
+À savoir : depuis fin décembre 2026, Apple refuse la connexion de SideStore avec l'erreur -20970, même avec le bon mot de passe. En attendant un correctif de SideStore, passez par iloader. Les détails sont dans le guide d'installation.
 
 Avec un Fitbit Air, il faut d'abord activer le partage du pouls dans Google Health (Connexions > votre Air > Partager la fréquence cardiaque). Sur une montre, il faut activer la diffusion du pouls (HR data broadcasts chez Huawei, Diffuser la fréquence cardiaque chez Garmin).
 

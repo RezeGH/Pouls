@@ -1,4 +1,4 @@
-<img src="Pouls/Assets.xcassets/AppIcon.appiconset/AppIcon.png" width="80" align="right" alt="">
+<img src="docs/icon.png" width="80" align="right" alt="">
 
 # Pouls
 
@@ -6,8 +6,7 @@
 
 I got a Fitbit Air for the gym. It has no screen, so checking my heart rate between two sets meant unlocking the phone and digging through Google Health. Pouls is the app I wanted instead: it reads the band over Bluetooth and keeps the number on the lock screen and in the Dynamic Island.
 
-<img src="docs/app.png" width="240" alt="Main screen"> &nbsp; <img src="docs/lockscreen.png" width="420" alt="Lock screen"><br>
-<img src="docs/dynamic-island.png" width="300" alt="Dynamic Island">
+<p align="center"><img src="docs/screenshots.png" width="720" alt="Pouls: app, Dynamic Island and lock screen"></p>
 
 It should work with anything that implements the standard BLE Heart Rate profile (chest straps, watches that can broadcast HR), but I've only tested it with the Fitbit Air. There's a guide in the app for turning on broadcasting on Huawei, Garmin, Amazfit, Coros and Whoop watches, and a "show all devices" option for watches that don't advertise the heart rate service. The UI is in French or English depending on the phone's language.
 
@@ -37,7 +36,9 @@ Xcode 15+, iOS 17+.
 
 Open `Pouls.xcodeproj`, pick your team under Signing & Capabilities for both targets (Pouls and PoulsWidget) and run it on your phone. If the bundle ID is taken, change `APP_BUNDLE_ID` in the project's build settings, both targets use it.
 
-I don't pay for a developer account, so I install it with SideStore. The steps (and the usual 7-day signing limit) are in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+I don't pay for a developer account, so I install it with SideStore. The steps (and the usual 7-day signing limit) are in [docs/INSTALLATION.md](docs/INSTALLATION.md). If you don't have a Mac, grab the .ipa from [Releases](https://github.com/RezeGH/Pouls/releases) and install it with iloader (Windows and Linux work too).
+
+Heads-up: since late December 2026 Apple rejects SideStore's sign-in with error -20970, even with a correct password. Until SideStore ships a fix, iloader is the way to go. Details in the install guide.
 
 With a Fitbit Air, turn on heart rate sharing in Google Health first (Connections > your Air > Share heart rate). On a watch, turn on heart rate broadcasting (HR data broadcasts on Huawei, Broadcast Heart Rate on Garmin).
 
