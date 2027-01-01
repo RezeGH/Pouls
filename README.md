@@ -30,17 +30,25 @@ iOS marks a Live Activity as stale if it isn't updated for a while, so when the 
 
 Code is split between the app (`Pouls/`), the widget extension for the Live Activity (`PoulsWidget/`) and a small `Shared/` folder used by both.
 
-## Building
+## Install
+
+No developer account needed, a free Apple ID is enough. It takes about 5 minutes on Mac, Windows or Linux.
+
+1. Download `Pouls.ipa` from [Releases](https://github.com/RezeGH/Pouls/releases).
+2. Install [iloader](https://github.com/nab138/iloader/releases) (2.4.8 or later) on your computer.
+3. Plug in your iPhone, tap **Trust**, open iloader, sign in with your Apple ID and install `Pouls.ipa`.
+4. On the iPhone, go to **Settings > General > VPN & Device Management**, tap your Apple ID and **Trust**.
+5. Open Pouls, enter your date of birth, then tap **Connect a sensor**.
+
+Before connecting, turn on heart rate sharing on your device. On a Fitbit Air it's in Google Health (Connections > your Air > Share heart rate). On a watch it's usually called heart rate broadcasting (HR data broadcasts on Huawei, Broadcast Heart Rate on Garmin), and the app has a guide per brand.
+
+A free account signs apps for 7 days. After that, install the same .ipa again with iloader, your history is kept. SideStore can do the refresh from the phone, but since late December 2026 Apple rejects its sign-in with error -20970, so iloader is the reliable option for now. More details, including SideStore, in [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
+## Building from source
 
 Xcode 15+, iOS 17+.
 
 Open `Pouls.xcodeproj`, pick your team under Signing & Capabilities for both targets (Pouls and PoulsWidget) and run it on your phone. If the bundle ID is taken, change `APP_BUNDLE_ID` in the project's build settings, both targets use it.
-
-I don't pay for a developer account, so I install it with SideStore. The steps (and the usual 7-day signing limit) are in [docs/INSTALLATION.md](docs/INSTALLATION.md). If you don't have a Mac, grab the .ipa from [Releases](https://github.com/RezeGH/Pouls/releases) and install it with iloader (Windows and Linux work too).
-
-Heads-up: since late December 2026 Apple rejects SideStore's sign-in with error -20970, even with a correct password. Until SideStore ships a fix, iloader is the way to go. Details in the install guide.
-
-With a Fitbit Air, turn on heart rate sharing in Google Health first (Connections > your Air > Share heart rate). On a watch, turn on heart rate broadcasting (HR data broadcasts on Huawei, Broadcast Heart Rate on Garmin).
 
 ## Limits
 
