@@ -33,6 +33,6 @@ Pouls uses 2 "App IDs" (the app + the Lock Screen extension) out of the 10 per w
 ## 3. Use it
 1. On first launch, enter your **date of birth**: it is used to calculate your max heart rate and your zones. You can change it later in settings (gear icon, top right).
 2. In **Google Health**, turn on **Connections → your Air → Share heart rate**.
-3. In Pouls, tap **Connect Fitbit**, then your band.
+3. In Pouls, tap **Connect a sensor**, then your band or watch.
 4. Lock the iPhone: your heart rate stays on the Lock Screen and in the Dynamic Island. It goes away when you tap **Disconnect**. If nothing shows up, check **Settings → Pouls → Live Activities**.
 5. After your session, turn sharing off in Google Health to save battery.

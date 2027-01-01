@@ -33,6 +33,6 @@ Pouls utilise 2 « App IDs » (l'app + l'écran verrouillé) sur les 10 par sema
 ## 3. Utiliser
 1. Au premier lancement, indiquez votre **date de naissance** : elle sert à calculer votre FC max et vos zones. Elle reste modifiable dans les réglages (roue dentée en haut à droite).
 2. Dans **Google Health**, activez **Connexions → votre Air → Partager la fréquence cardiaque**.
-3. Dans Pouls, touchez **Connecter la Fitbit**, puis votre bracelet.
+3. Dans Pouls, touchez **Connecter un capteur**, puis votre bracelet ou votre montre.
 4. Verrouillez l'iPhone : le pouls reste affiché sur l'écran verrouillé et dans la Dynamic Island. Il disparaît quand vous touchez **Déconnecter**. Si rien ne s'affiche, vérifiez **Réglages → Pouls → Activités en direct**.
 5. Après la séance, coupez le partage dans Google Health pour économiser la batterie.

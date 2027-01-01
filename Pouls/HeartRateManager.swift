@@ -16,7 +16,8 @@ struct HRPoint: Codable, Equatable {
 }
 
 /// Se connecte à n'importe quel capteur cardio Bluetooth standard
-/// (service Heart Rate 0x180D), dont la Fitbit Air en mode partage.
+/// (service Heart Rate 0x180D) : Fitbit Air, montres Huawei, Garmin, Amazfit, Coros,
+/// Whoop en mode diffusion, ceintures cardio…
 final class HeartRateManager: NSObject, ObservableObject {
 
     enum State: Equatable {
@@ -38,6 +39,12 @@ final class HeartRateManager: NSObject, ObservableObject {
     @Published var connectedAt: Date?
     @Published var samples: [HRSample] = []
     @Published var found: [CBPeripheral] = []
+    /// Noms annoncés par les appareils (certains n'ont pas de nom système).
+    @Published var advertisedNames: [UUID: String] = [:]
+    /// Afficher aussi les appareils qui n'annoncent pas le service cardio.
+    @Published var scanAll = false
+    /// Message à afficher si l'appareil choisi ne partage pas de pouls.
+    @Published var connectError: String?
     @Published var sessionStart: Date?
     @Published var minBPM: Int?
     @Published var maxBPM: Int?
@@ -115,7 +122,9 @@ final class HeartRateManager: NSObject, ObservableObject {
         for p in central.retrieveConnectedPeripherals(withServices: [hrService]) {
             addFound(p)
         }
-        central.scanForPeripherals(withServices: [hrService], options: nil)
+        // Certaines montres n'annoncent le service cardio qu'après connexion :
+        // le mode « tous les appareils » les montre quand même.
+        central.scanForPeripherals(withServices: scanAll ? nil : [hrService], options: nil)
         if case .connected = state { return }
         if state == .connecting { return }
         state = .scanning
@@ -126,7 +135,18 @@ final class HeartRateManager: NSObject, ObservableObject {
         if state == .scanning { state = .idle }
     }
 
+    /// Relance la recherche après un changement de mode.
+    func restartScan() {
+        central.stopScan()
+        startScan()
+    }
+
+    func displayName(_ p: CBPeripheral) -> String {
+        p.name ?? advertisedNames[p.identifier] ?? L("Capteur sans nom", "Unnamed sensor")
+    }
+
     func connect(_ p: CBPeripheral) {
+        connectError = nil
         central.stopScan()
         userDisconnected = false
         peripheral = p
@@ -341,11 +361,16 @@ extension HeartRateManager: CBCentralManagerDelegate {
                         didDiscover peripheral: CBPeripheral,
                         advertisementData: [String: Any],
                         rssi RSSI: NSNumber) {
+        if let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String {
+            advertisedNames[peripheral.identifier] = name
+        }
+        // En mode « tous les appareils », on ignore ceux sans nom (écouteurs, balises…).
+        if scanAll && peripheral.name == nil && advertisedNames[peripheral.identifier] == nil { return }
         addFound(peripheral)
     }
 
     func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        state = .connected(peripheral.name ?? L("Capteur cardio", "Heart rate sensor"))
+        state = .connected(peripheral.name ?? advertisedNames[peripheral.identifier] ?? L("Capteur cardio", "Heart rate sensor"))
         connectedAt = Date()
         peripheral.discoverServices([hrService])
     }
@@ -353,6 +378,8 @@ extension HeartRateManager: CBCentralManagerDelegate {
     func centralManager(_ central: CBCentralManager,
                         didFailToConnect peripheral: CBPeripheral,
                         error: Error?) {
+        connectError = L("Connexion impossible. Vérifiez que l'appareil est allumé, proche, et qu'il diffuse son pouls.",
+                         "Couldn't connect. Check that the device is on, nearby and broadcasting its heart rate.")
         state = .idle
     }
 
@@ -377,9 +404,16 @@ extension HeartRateManager: CBCentralManagerDelegate {
 extension HeartRateManager: CBPeripheralDelegate {
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        for s in peripheral.services ?? [] where s.uuid == hrService {
-            peripheral.discoverCharacteristics([hrMeasurement], for: s)
+        let services = peripheral.services ?? []
+        guard let hr = services.first(where: { $0.uuid == hrService }) else {
+            // Appareil sans service cardio (ou diffusion désactivée) : on le lâche proprement.
+            connectError = L("« \(displayName(peripheral)) » ne partage pas son pouls. Activez la diffusion de la fréquence cardiaque sur l'appareil, puis réessayez.",
+                             "\"\(displayName(peripheral))\" isn't sharing its heart rate. Turn on heart rate broadcasting on the device, then try again.")
+            UserDefaults.standard.removeObject(forKey: lastDeviceKey)
+            disconnect()
+            return
         }
+        peripheral.discoverCharacteristics([hrMeasurement], for: hr)
     }
 
     func peripheral(_ peripheral: CBPeripheral,

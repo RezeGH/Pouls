@@ -72,6 +72,13 @@ struct ContentView: View {
             .onAppear {
                 if birthDate == 0 { showOnboarding = true }
             }
+            .alert(L("Connexion impossible", "Couldn't connect"),
+                   isPresented: Binding(get: { hr.connectError != nil },
+                                        set: { if !$0 { hr.connectError = nil } })) {
+                Button("OK", role: .cancel) { hr.connectError = nil }
+            } message: {
+                Text(hr.connectError ?? "")
+            }
             .confirmationDialog(L("Remettre la séance à zéro ?", "Reset the session?"),
                                 isPresented: $confirmReset,
                                 titleVisibility: .visible) {
@@ -133,13 +140,13 @@ struct ContentView: View {
         switch hr.state {
         case .bluetoothOff: return L("Activez le Bluetooth", "Turn on Bluetooth")
         case .unauthorized: return L("Autorisez le Bluetooth dans Réglages › Pouls", "Allow Bluetooth in Settings › Pouls")
-        case .idle, .scanning: return L("Connectez votre Fitbit pour commencer", "Connect your Fitbit to start")
+        case .idle, .scanning: return L("Connectez votre montre ou votre capteur pour commencer", "Connect your watch or sensor to start")
         case .connecting: return L("Connexion en cours…", "Connecting…")
         case .connected:
             if stale && hr.lastUpdate != nil && hr.bpm != nil { return L("Signal perdu, rapprochez le bracelet", "Signal lost, move the band closer") }
             guard let b = hr.bpm else {
                 if let since = hr.connectedAt, Date().timeIntervalSince(since) > 10 {
-                    return L("Aucun pouls reçu : activez le partage de fréquence cardiaque dans Google Health", "No heart rate yet: turn on heart rate sharing in Google Health")
+                    return L("Aucun pouls reçu : activez la diffusion de la fréquence cardiaque sur votre montre", "No heart rate yet: turn on heart rate broadcasting on your watch")
                 }
                 return L("En attente du pouls…", "Waiting for heart rate…")
             }
@@ -374,7 +381,7 @@ struct ContentView: View {
     private var primaryTitle: String {
         if isConnected { return L("Déconnecter", "Disconnect") }
         if hr.state == .connecting { return L("Annuler", "Cancel") }
-        return L("Connecter la Fitbit", "Connect Fitbit")
+        return L("Connecter un capteur", "Connect a sensor")
     }
 
     private func primaryAction() {
@@ -531,7 +538,7 @@ struct DeviceSheet: View {
                                 Image(systemName: "heart.circle.fill")
                                     .font(.title2)
                                     .foregroundStyle(.red)
-                                Text(p.name ?? L("Capteur sans nom", "Unnamed sensor"))
+                                Text(hr.displayName(p))
                                     .foregroundStyle(Color.primary)
                                 Spacer()
                                 Image(systemName: "chevron.right")
@@ -548,7 +555,18 @@ struct DeviceSheet: View {
                         }
                     }
                 } footer: {
-                    Text(L("La Fitbit n'apparaît pas ? Activez le partage de fréquence cardiaque dans l'app Google Health et gardez le bracelet près de l'iPhone.", "Can't see your Fitbit? Turn on heart rate sharing in the Google Health app and keep the band close to your iPhone."))
+                    Text(L("Votre montre n'apparaît pas ? Activez la diffusion de la fréquence cardiaque dessus et gardez-la près de l'iPhone.",
+                           "Can't see your watch? Turn on heart rate broadcasting on it and keep it close to your iPhone."))
+                }
+
+                Section {
+                    Toggle(L("Afficher tous les appareils Bluetooth", "Show all Bluetooth devices"), isOn: $hr.scanAll)
+                    NavigationLink(L("Activer la diffusion sur ma montre", "Turn on broadcasting on my watch")) {
+                        SensorGuideView()
+                    }
+                } footer: {
+                    Text(L("Certaines montres n'apparaissent qu'avec « tous les appareils ». Si l'appareil choisi ne partage pas de pouls, Pouls vous le dira.",
+                           "Some watches only show up with \"all devices\". If the one you pick doesn't share a heart rate, Pouls will tell you."))
                 }
             }
             .navigationTitle(L("Choisir le capteur", "Choose a sensor"))
@@ -560,6 +578,7 @@ struct DeviceSheet: View {
             }
         }
         .onAppear { hr.startScan() }
+        .onChange(of: hr.scanAll) { hr.restartScan() }
         .onDisappear { hr.stopScan() }
         .presentationDetents([.medium, .large])
         .preferredColorScheme(.dark)
@@ -620,7 +639,7 @@ struct SettingsSheet: View {
                 } header: {
                     Text(L("Pendant la séance", "During the session"))
                 } footer: {
-                    Text(L("Le pouls s'affiche sur l'écran verrouillé et dans la Dynamic Island dès que la Fitbit est connectée.", "Your heart rate shows on the Lock Screen and in the Dynamic Island as soon as your Fitbit is connected."))
+                    Text(L("Le pouls s'affiche sur l'écran verrouillé et dans la Dynamic Island dès que votre montre est connectée.", "Your heart rate shows on the Lock Screen and in the Dynamic Island as soon as your watch is connected."))
                 }
 
                 Section {
@@ -628,13 +647,18 @@ struct SettingsSheet: View {
                 } header: {
                     Text(L("Historique", "History"))
                 } footer: {
-                    Text(L("Les courbes 1 h et 24 h contiennent les moments où Pouls était connecté à la Fitbit.", "The 1 h and 24 h charts include the times Pouls was connected to your Fitbit."))
+                    Text(L("Les courbes 1 h et 24 h contiennent les moments où Pouls était connecté à votre montre.", "The 1 h and 24 h charts include the times Pouls was connected to your watch."))
                 }
 
-                Section("Fitbit Air") {
-                    Text(L("Activez le partage de fréquence cardiaque dans Google Health avant la séance, et coupez-le après pour économiser la batterie. Pouls se reconnecte tout seul au dernier bracelet utilisé.", "Turn on heart rate sharing in Google Health before your session, and turn it off afterwards to save battery. Pouls reconnects automatically to the last band used."))
-                        .font(.footnote)
-                        .foregroundStyle(Color.secondary)
+                Section {
+                    NavigationLink(L("Activer la diffusion selon ma montre", "Turn on broadcasting for my watch")) {
+                        SensorGuideView()
+                    }
+                } header: {
+                    Text(L("Montre ou capteur", "Watch or sensor"))
+                } footer: {
+                    Text(L("Activez la diffusion avant la séance et coupez-la après pour économiser la batterie. Pouls se reconnecte tout seul au dernier appareil utilisé.",
+                           "Turn broadcasting on before your session and off afterwards to save battery. Pouls reconnects automatically to the last device used."))
                 }
             }
             .navigationTitle(L("Réglages", "Settings"))
@@ -651,6 +675,82 @@ struct SettingsSheet: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+// MARK: - Guide de diffusion par marque
+
+struct SensorGuideView: View {
+    private struct Brand: Identifiable {
+        let id = UUID()
+        let name: String
+        let steps: String
+        var note: String? = nil
+    }
+
+    private var brands: [Brand] {
+        [
+            Brand(name: "Google Fitbit Air",
+                  steps: L("Dans l'app Google Health : Connexions › votre Air › Partager la fréquence cardiaque.",
+                           "In the Google Health app: Connections › your Air › Share heart rate.")),
+            Brand(name: "Huawei / Honor (Watch GT 5 Pro, GT 4, Watch Fit…)",
+                  steps: L("Sur la montre, dans les réglages, activez la diffusion des données de fréquence cardiaque (« HR data broadcasts »). La diffusion continue pendant un entraînement.",
+                           "On the watch, in settings, turn on heart rate data broadcasts (\"HR data broadcasts\"). Broadcasting keeps going during a workout."),
+                  note: L("Certaines montres se déconnectent de l'app Huawei Santé pendant la diffusion : c'est normal.",
+                          "Some watches disconnect from the Huawei Health app while broadcasting: that's expected.")),
+            Brand(name: "Garmin",
+                  steps: L("Maintenez le bouton du milieu › Capteurs et accessoires › FC au poignet › Diffuser la fréquence cardiaque (ou « Diffuser pendant l'activité »).",
+                           "Hold the middle button › Sensors & Accessories › Wrist Heart Rate › Broadcast Heart Rate (or \"Broadcast During Activity\").")),
+            Brand(name: L("Amazfit (Zepp OS 3 ou plus)", "Amazfit (Zepp OS 3 or later)"),
+                  steps: L("Sur la montre : réglages › Diffusion de la fréquence cardiaque (« Heart Rate Push »).",
+                           "On the watch: settings › Heart Rate Push.")),
+            Brand(name: "Coros",
+                  steps: L("Activez « HR Broadcast » pendant une activité, depuis les réglages de la montre.",
+                           "Turn on \"HR Broadcast\" during an activity, from the watch settings."),
+                  note: L("Indisponible si la montre est déjà reliée à un autre capteur Bluetooth.",
+                          "Unavailable if the watch is already paired with another Bluetooth sensor.")),
+            Brand(name: "Whoop",
+                  steps: L("Dans l'app Whoop, activez la diffusion du pouls (« Broadcast Heart Rate »).",
+                           "In the Whoop app, turn on \"Broadcast Heart Rate\".")),
+            Brand(name: L("Ceintures et brassards cardio", "Chest straps and armbands"),
+                  steps: L("Polar H10, Polar Verity Sense, Garmin HRM, Wahoo TICKR, Coros… : rien à activer, ils apparaissent directement dès qu'on les porte.",
+                           "Polar H10, Polar Verity Sense, Garmin HRM, Wahoo TICKR, Coros…: nothing to turn on, they show up as soon as you wear them.")),
+            Brand(name: L("Montres Polar", "Polar watches"),
+                  steps: L("La diffusion existe sur certains modèles, mais elle fonctionne surtout avec les appareils Polar.",
+                           "Some models can broadcast, but it mostly works with Polar devices.")),
+            Brand(name: "Apple Watch / Samsung Galaxy Watch",
+                  steps: L("Pas de diffusion du pouls en Bluetooth standard : il faut une app tierce qui transforme la montre en capteur cardio.",
+                           "No standard Bluetooth heart rate broadcasting: you need a third-party app that turns the watch into a heart rate sensor.")),
+        ]
+    }
+
+    var body: some View {
+        List {
+            Section {
+                Text(L("Pouls fonctionne avec tout appareil qui diffuse son pouls en Bluetooth standard (profil « Heart Rate »). Sur une montre, il faut en général activer cette diffusion à la main.",
+                       "Pouls works with any device that broadcasts its heart rate over standard Bluetooth (the \"Heart Rate\" profile). On a watch, you usually have to turn this on by hand."))
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondary)
+            }
+            ForEach(brands) { b in
+                Section(b.name) {
+                    Text(b.steps)
+                    if let note = b.note {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(Color.secondary)
+                    }
+                }
+            }
+            Section {
+                Text(L("Les menus peuvent changer selon le modèle et la version du logiciel de la montre.",
+                       "Menus can vary with the watch model and software version."))
+                    .font(.footnote)
+                    .foregroundStyle(Color.secondary)
+            }
+        }
+        .navigationTitle(L("Activer la diffusion", "Turn on broadcasting"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

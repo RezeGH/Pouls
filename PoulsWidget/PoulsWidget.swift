@@ -21,39 +21,50 @@ struct PoulsLiveActivity: Widget {
             let waiting = s.bpm == 0
             let stale = context.isStale
             return DynamicIsland {
+                // Côtés : zones étroites, seulement de courts libellés.
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    HStack(spacing: 6) {
                         Image(systemName: "heart.fill")
                             .foregroundStyle(color)
-                        Text(waiting ? "--" : "\(s.bpm)")
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .contentTransition(.numericText(value: Double(s.bpm)))
-                        Text("BPM")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.secondary)
+                        Text(stale ? L("Signal perdu", "Signal lost")
+                                   : (waiting ? L("En attente", "Waiting") : Zone.all[s.zone].name))
+                            .foregroundStyle(stale ? Color.secondary : color)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
-                    .padding(.leading, 4)
-                    .opacity(stale ? 0.5 : 1)
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.leading, 6)
+                    .padding(.top, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(stale ? L("Signal perdu", "Signal lost") : (waiting ? L("En attente", "Waiting") : Zone.all[s.zone].name))
-                            .font(.headline)
-                            .foregroundStyle(stale ? Color.secondary : color)
-                        if !stale && !waiting {
-                            Text(L("\(s.percent) % FC max", "\(s.percent)% max HR"))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .padding(.trailing, 4)
-                    .padding(.top, 6)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    ZoneBar(current: (stale || waiting) ? nil : s.zone)
-                        .padding(.horizontal, 4)
+                    Text(waiting || stale ? "" : L("\(s.percent) % FC max", "\(s.percent)% max HR"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.trailing, 6)
                         .padding(.top, 4)
+                }
+                // Bas : toute la largeur, le gros chiffre a la place d'y tenir.
+                DynamicIslandExpandedRegion(.bottom) {
+                    HStack(alignment: .center, spacing: 16) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(waiting ? "--" : "\(s.bpm)")
+                                .font(.system(size: 44, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .fixedSize()
+                                .contentTransition(.numericText(value: Double(s.bpm)))
+                            Text("BPM")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                        .opacity(stale ? 0.5 : 1)
+                        ZoneBar(current: (stale || waiting) ? nil : s.zone)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .padding(.horizontal, 6)
                 }
             } compactLeading: {
                 Image(systemName: "heart.fill")
